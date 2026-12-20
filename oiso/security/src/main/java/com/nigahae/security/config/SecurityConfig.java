@@ -47,7 +47,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(storyCardFeaturedReadRequestMatcher()).permitAll()
+                        .requestMatchers(publicStoryReadRequestMatcher()).permitAll()
                         .requestMatchers(
                                 "/api/v1/tour-courses/*/password/verify",
                                 "/api/v1/tour-courses/*/public",
@@ -98,10 +98,13 @@ public class SecurityConfig {
         return http.build();
     }
 
-    static RequestMatcher storyCardFeaturedReadRequestMatcher() {
-        return request -> HttpMethod.GET.matches(request.getMethod())
-                && "/api/v1/story-cards/featured".equals(
-                        request.getRequestURI().substring(request.getContextPath().length()));
+    static RequestMatcher publicStoryReadRequestMatcher() {
+        return request -> {
+            if (!HttpMethod.GET.matches(request.getMethod())) return false;
+            String path = request.getRequestURI().substring(request.getContextPath().length());
+            return "/api/v1/story-cards/featured".equals(path)
+                    || path.matches("/api/v1/story-cards/tour-spots/[0-9]+");
+        };
     }
 
     static RequestMatcher festivalReadRequestMatcher() {

@@ -54,6 +54,15 @@ class StoryCardControllerTest {
     }
 
     @Test
+    void guestsCanReadButCannotChangeSavedCards() {
+        StoryCardDetailResponse data = mock(StoryCardDetailResponse.class);
+        when(service.getDetailBySpotId(null, 24L)).thenReturn(data);
+        assertThat(controller.getDetail(null, 24L).data()).isEqualTo(data);
+        assertThatThrownBy(() -> controller.save(null, 3L)).isInstanceOf(CustomException.class);
+        assertThatThrownBy(() -> controller.delete(null, 3L)).isInstanceOf(CustomException.class);
+    }
+
+    @Test
     void returnsStoryCardDetail() {
         StoryCardDetailResponse data = mock(StoryCardDetailResponse.class);
         when(service.getDetailBySpotId(7L, 24L)).thenReturn(data);

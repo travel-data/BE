@@ -88,8 +88,14 @@ class SecurityConfigTest {
         assertThat(SecurityConfig.nearbyPlaceDetailReadRequestMatcher().matches(getGlobalDetailWithNonNumericId)).isFalse();
     }
     @Test
-    void featuredStoryCardsPermitOnlyPublicGetPath() {
-        var matcher = SecurityConfig.storyCardFeaturedReadRequestMatcher();
+    void onlyFeaturedAndNumericStoryDetailsArePublic() {
+        var matcher = SecurityConfig.publicStoryReadRequestMatcher();
+        String detail = "/api/v1/story-cards/tour-spots/24";
+        assertThat(matcher.matches(new MockHttpServletRequest("GET", detail))).isTrue();
+        assertThat(matcher.matches(new MockHttpServletRequest("POST", detail))).isFalse();
+        assertThat(matcher.matches(new MockHttpServletRequest("DELETE", detail))).isFalse();
+        assertThat(matcher.matches(new MockHttpServletRequest("GET", detail + "/save"))).isFalse();
+        assertThat(matcher.matches(new MockHttpServletRequest("GET", "/api/v1/story-cards/tour-spots/saved"))).isFalse();
         assertThat(matcher.matches(new MockHttpServletRequest("GET", "/api/v1/story-cards/featured"))).isTrue();
         assertThat(matcher.matches(new MockHttpServletRequest("POST", "/api/v1/story-cards/featured"))).isFalse();
         assertThat(matcher.matches(new MockHttpServletRequest("GET", "/api/v1/story-cards/saved"))).isFalse();

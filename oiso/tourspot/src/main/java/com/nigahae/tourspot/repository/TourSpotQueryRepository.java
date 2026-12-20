@@ -201,11 +201,25 @@ public interface TourSpotQueryRepository extends JpaRepository<TourSpot, Long> {
                     order by source.content_id, source.tour_spot_nearby_course_id
                 ) nearby
             ) places
+            cross join lateral (
+                select lower(trim(places.name)) as full_name,
+                       trim(split_part(regexp_replace(lower(trim(places.name)), '^(경주|gyeongju) +', ''), ' [', 1)) as local_name,
+                       lower(cast(:keyword as text)) as term
+            ) relevance
             where (:category = '' or places.category = :category)
               and (:keyword = '' or lower(places.name) like lower(concat('%', :keyword, '%'))
                    or lower(coalesce(places.address, '')) like lower(concat('%', :keyword, '%'))
                    or lower(coalesce(places.overview, '')) like lower(concat('%', :keyword, '%')))
-            order by places.category, places.name,
+            order by case
+                       when term = '' or full_name = term then 0
+                       when local_name = term then 1
+                       when starts_with(local_name, term || ' ') or starts_with(full_name, term || ' ') then 2
+                       when starts_with(local_name, term) or starts_with(full_name, term) then 3
+                       when strpos(full_name, term) > 0 then 4
+                       when strpos(lower(coalesce(places.address, '')), term) > 0 then 5
+                       else 6
+                     end,
+                     places.category, places.name,
                      coalesce(places.spot_id, places.nearby_place_id)
             """,
             countQuery = """

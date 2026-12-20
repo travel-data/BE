@@ -54,22 +54,21 @@ public class StoryCardController {
     @GetMapping("/tour-spots/{spotId}")
     @Operation(
             summary = "스토리카드 상세 조회",
-            description = "스토리카드 본문과 관광지, 해시태그, 현재 사용자의 저장 여부를 조회합니다."
+            description = "로그인 없이 조회할 수 있으며 비회원의 저장 여부는 false입니다."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "스토리카드 상세 조회 성공"),
             @ApiResponse(responseCode = "400", description = "잘못된 관광지 ID"),
-            @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자"),
             @ApiResponse(responseCode = "404", description = "해당 관광지의 스토리카드를 찾을 수 없음")
     })
     public CommonResponse<StoryCardDetailResponse> getDetail(
             @AuthenticationPrincipal AuthenticatedUser user,
             @Parameter(description = "관광지 ID", example = "24") @PathVariable Long spotId
     ) {
-        validateAuthenticatedUser(user);
+        Long userId = user == null ? null : user.userId();
         return new CommonResponse<>(CommonResponse.SUCCESS_CODE,
                 "스토리카드 상세 조회에 성공했습니다.",
-                storyCardService.getDetailBySpotId(user.userId(), spotId));
+                storyCardService.getDetailBySpotId(userId, spotId));
     }
 
     @PostMapping("/{storyId}/save")
